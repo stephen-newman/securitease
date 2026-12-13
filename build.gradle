@@ -10,6 +10,14 @@ plugins {
 group = 'com.example'
 version = '1.0.0-SNAPSHOT'
 
+// Override the Spring Boot-managed PostgreSQL JDBC driver with a security-patched release.
+// Fixes CVE-2025-49146, CVE-2026-134841 through CVE-2026-134848, and others.
+ext['postgresql.version'] = '42.7.15'
+
+// Override the Spring Boot-managed Apache Commons Codec with a security-patched release.
+// Fixes CVE-2026-119078 and CVE-2026-124077 (commons-codec < 1.23.0).
+ext['commons-codec.version'] = '1.23.0'
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(17)
@@ -47,11 +55,11 @@ dependencies {
     testCompileOnly 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    testImplementation 'io.zonky.test:embedded-database-spring-test:2.8.0'
+    testImplementation 'io.zonky.test:embedded-postgres:2.2.3'
+
     testAnnotationProcessor 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
-
-
-
 }
 
 tasks.named('bootJar') {
