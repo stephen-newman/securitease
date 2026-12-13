@@ -54,6 +54,10 @@ dependencies {
 
 }
 
+tasks.named('bootJar') {
+    archiveFileName = 'app.jar'
+}
+
 tasks.named('test') {
     useJUnitPlatform()
     finalizedBy tasks.jacocoTestReport

@@ -1,0 +1,28 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Build & dependency caches (regenerated inside the builder stage)
+build
+.gradle
+
+# IDE / editors
+.idea
+.vscode
+*.iml
+
+# Operating system
+.DS_Store
+
+# Logs and temporary files
+*.log
+tmp/
+
+# Documentation / local-only files (not needed to compile the image)
+README.md
+DECISIONS.md
+OpenAPI.yaml
+docker-compose.yml
+Dockerfile
+.dockerignore
