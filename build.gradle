@@ -22,7 +22,7 @@ repositories {
 
 spotless {
     java {
-        palantirJavaFormat('2.50.0')
+        palantirJavaFormat('2.103.0')
                 .style('PALANTIR')
                 .formatJavadoc(true)
         importOrder('com', 'jakarta', 'lombok', 'org', '', 'javax|java', '\\#')
@@ -59,16 +59,27 @@ tasks.named('test') {
     finalizedBy tasks.jacocoTestReport
 }
 
-tasks.jacocoTestReport {
-    dependsOn tasks.test // Ensure tests run before generating the report
+tasks.jacocoTestCoverageVerification {
+    dependsOn tasks.test
 
-    reports {
-        html.required.set(true)
-    }
     afterEvaluate {
         classDirectories = files(classDirectories.files.collect {
             fileTree(dir: it,
-                    exclude: ['**/mapper/**', '**/StoreApplication.class'])
+                    exclude: ['**/mapper/**', '**/dto/**', '**/entity/**', '**/StoreApplication.class'])
         })
     }
+
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.jacocoTestCoverageVerification
 }

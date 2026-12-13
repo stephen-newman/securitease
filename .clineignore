@@ -1,0 +1,5 @@
+src/main/resources/db/changelog/data.sql
+gradle/
+gradlew*
+build/
+.idea/

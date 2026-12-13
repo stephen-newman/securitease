@@ -1,0 +1,16 @@
+# Project Rules
+- Stack: Java 17, Spring Boot 3.4.2, PostgreSQL 16.2 (`localhost:5433`, db: `store`, user/pass: `admin`/`admin`), Liquibase, MapStruct 1.6.2, Lombok, Spotless, JaCoCo.
+- Formatting: Always run `./gradlew spotlessApply` before `./gradlew test` or `./gradlew check`. Spotless enforces Palantir Java Format and strict import order (`com`, `jakarta`, `lombok`, `org`, `javax|java`, `#`).
+- Liquibase: Never edit `db.changelog-1.yaml`, `db.changelog-2.yaml`, `schema.sql`, or `data.sql`. Create incremental YAML changelogs (`db.changelog-3.yaml`, etc.) and register them in `db.changelog-master.yaml`. Do not read `data.sql`.
+- JPA & Lombok: Never use `@Data` on `@Entity` classes; use `@Getter` and `@Setter` to prevent `StackOverflowError` and accidental lazy loading.
+- High-Latency Performance:
+  - Set `spring.jpa.open-in-view: false`.
+  - Add DB indexes for `"order"(customer_id)`, `customer(name)` (using `pg_trgm` GIN index for substring search), and `order_product` foreign keys.
+  - Avoid N+1 queries and avoid Hibernate `HHH90003004` (never combine `Pageable` directly with collection `JOIN FETCH`; use `@EntityGraph` for `@ManyToOne` and two-step ID pagination or `default_batch_fetch_size: 50` for `@OneToMany`/`@ManyToMany`).
+- Testing: Update `@WebMvcTest` controller tests when introducing the Service layer, and add at least one PostgreSQL-backed integration/repository test (`@DataJpaTest` with `Replace.NONE`) to verify Liquibase migrations and queries.
+- Spec & Assumptions: Keep `OpenAPI.yaml` accurate and document all architectural assumptions in `DECISIONS.md`.
+
+- Security & SQL Injection:
+  - Never concatenate user input into JPQL, HQL, or native SQL strings; exclusively use parameterized queries (`:param`) or Spring Data derived methods.
+  - Escape SQL LIKE wildcards (`\`, `%`, `_`) in `GET /customer?query=...` before binding to prevent wildcard injection/full-table enumeration.
+  - Validate/allowlist `Pageable` sort properties (`id`, `name`, `description`) on public GET endpoints.
