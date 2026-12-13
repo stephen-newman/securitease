@@ -57,6 +57,10 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     testImplementation 'io.zonky.test:embedded-database-spring-test:2.8.0'
     testImplementation 'io.zonky.test:embedded-postgres:2.2.3'
+    // Zonky only auto-resolves amd64 binaries. Add the ARM (AArch64) Linux
+    // binaries explicitly so `./gradlew check` works inside Apple-Silicon
+    // (arm64) Docker builds, where the embedded PostgreSQL has no binaries.
+    testImplementation 'io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8:14.25.0'
 
     testAnnotationProcessor 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
