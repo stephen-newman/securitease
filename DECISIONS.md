@@ -19,6 +19,12 @@
 
 - No new Liquibase changelog was created for Tasks 1 and 2. The required indexes (`"order"(customer_id)` and `customer(name)` GIN with `pg_trgm`) already exist in `db.changelog-3.yaml`.
 
+## API resource naming
+
+- Collections are exposed under a plural, canonical path (`/customers`, `/orders`, `/products`).
+- The singular form (`/customer`, `/order`, `/product`) is also accepted as an alias and resolves to the same handlers, so clients using the original singular paths keep working.
+- Canonical forms are what clients and documentation (`OpenAPI.yaml`, `README.md`) should reference.
+
 ## Task 4: Products Domain & Order-Product Relationship
 
 - A `product` table (`id BIGSERIAL PRIMARY KEY`, `description VARCHAR(255) NOT NULL`) and an `order_product` join table (`order_id`, `product_id`) are created in `db.changelog-4.yaml`. Foreign keys reference `order(id)` and `product(id)`; indexes exist on both `order_id` and `product_id` columns.

@@ -102,4 +102,16 @@ class CustomerControllerTests {
     void testGetCustomersWithInvalidSort_returns400() throws Exception {
         mockMvc.perform(get("/customer").param("sort", "description")).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void testGetAllCustomersPluralAlias() throws Exception {
+        Page<CustomerDTO> page = new PageImpl<>(java.util.List.of(customerDTO), PageRequest.of(0, 20), 1);
+
+        when(customerService.getAllCustomers(any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(page);
+
+        mockMvc.perform(get("/customers"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].name").value("John Doe"));
+    }
 }

@@ -148,4 +148,16 @@ class OrderContollerTests {
     void testGetOrdersWithInvalidSort_returns400() throws Exception {
         mockMvc.perform(get("/order").param("sort", "name")).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void testGetOrdersPluralAlias() throws Exception {
+        Page<OrderDTO> page = new PageImpl<>(java.util.List.of(orderDTO), PageRequest.of(0, 20), 1);
+
+        when(orderService.getAllOrders(any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(page);
+
+        mockMvc.perform(get("/orders"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].description").value("Test Order"));
+    }
 }

@@ -2,7 +2,10 @@ openapi: 3.0.0
 info:
   title: store
   version: '1.0'
-  description: A simple store
+  description: >-
+    A simple store. Customer, Order and Product resources are served under a
+    plural canonical path (e.g. /customers, /orders, /products); the singular
+    form (/customer, /order, /product) is also accepted as an alias.
   contact:
     name: SecuritEase Dev
     url: 'https://www.securitease.com'
@@ -15,7 +18,7 @@ servers:
   - url: 'http://localhost:8080'
     description: dev
 paths:
-  /order:
+  /orders:
     get:
       summary: Get Orders
       tags:
@@ -46,7 +49,7 @@ paths:
           description: Created
         '400':
           description: Bad Request
-  /order/{id}:
+  /orders/{id}:
     get:
       summary: Get Order by ID
       tags:
@@ -69,7 +72,7 @@ paths:
                 $ref: '#/components/schemas/Order'
         '404':
           description: Not Found
-  /customer:
+  /customers:
     get:
       summary: Get Customers
       tags:

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Set;
 
 @RestController
-@RequestMapping("/order")
+@RequestMapping({"/orders", "/order"})
 @RequiredArgsConstructor
 public class OrderController {
 

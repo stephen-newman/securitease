@@ -102,4 +102,25 @@ class ProductControllerTests {
     void testGetAllProductsWithInvalidSort_returns400() throws Exception {
         mockMvc.perform(get("/products").param("sort", "name")).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void testGetAllProductsSingularAlias() throws Exception {
+        Page<ProductDTO> page = new PageImpl<>(List.of(productDTO), PageRequest.of(0, 20), 1);
+
+        when(productService.getAllProducts(any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(page);
+
+        mockMvc.perform(get("/product"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].description").value("Test Product"));
+    }
+
+    @Test
+    void testGetProductByIdSingularAlias() throws Exception {
+        when(productService.getProductById(1L)).thenReturn(productDTO);
+
+        mockMvc.perform(get("/product/{id}", 1L))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
+    }
 }
