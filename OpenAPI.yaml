@@ -20,42 +20,39 @@ paths:
       summary: Get Orders
       tags:
         - store
+      operationId: getOrders
+      description: Get all orders (paginated)
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Order'
-      operationId: getOrders
-      description: Get all orders
+                $ref: '#/components/schemas/PageOfOrder'
     post:
       summary: Create Order
       tags:
         - store
-      responses:
-        '201':
-          description: Created
       operationId: createOrder
       description: Create a new order
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                id:
-                  type: integer
-                  format: int64
-                description:
-                  type: string
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Bad Request
   /order/{id}:
     get:
       summary: Get Order by ID
       tags:
         - store
+      operationId: getOrderById
+      description: Get a specific order by ID
       parameters:
         - in: path
           name: id
@@ -72,33 +69,15 @@ paths:
                 $ref: '#/components/schemas/Order'
         '404':
           description: Not Found
-      operationId: getOrderById
-      description: Get a specific order by ID
-    post:
-      summary: Create Order
-      tags:
-        - store
-      responses:
-        '201':
-          description: Created
-      operationId: createOrder
-      description: Create a new order
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                id:
-                  type: integer
-                  format: int64
-                description:
-                  type: string
   /customer:
     get:
       summary: Get Customers
       tags:
         - store
+      operationId: getCustomers
+      description: >-
+        Get all customers (paginated), optionally filtered by a
+        case-insensitive substring match against customer.name.
       parameters:
         - in: query
           name: query
@@ -112,72 +91,58 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Customer'
-      operationId: getCustomers
-      description: Get all customers
+                $ref: '#/components/schemas/PageOfCustomer'
     post:
       summary: Create Customer
       tags:
         - store
-      responses:
-        '201':
-          description: Created
       operationId: createCustomer
       description: Create a new customer
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                id:
-                  type: integer
-                  format: int64
-                name:
-                  type: string
+              $ref: '#/components/schemas/CreateCustomerRequest'
+      responses:
+        '201':
+          description: Created
   /products:
     get:
       summary: Get Products
       tags:
         - store
+      operationId: getProducts
+      description: Get all products (paginated), each with the order IDs that contain it
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Product'
-      operationId: getProducts
-      description: Get all products
+                $ref: '#/components/schemas/PageOfProduct'
     post:
       summary: Create Product
       tags:
         - store
-      responses:
-        '201':
-          description: Created
       operationId: createProduct
       description: Create a new product
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                id:
-                  type: integer
-                  format: int64
-                description:
-                  type: string
+              $ref: '#/components/schemas/CreateProductRequest'
+      responses:
+        '201':
+          description: Created
   /products/{id}:
     get:
       summary: Get Product by ID
       tags:
         - store
+      operationId: getProductById
+      description: Get a specific product by ID
       parameters:
         - in: path
           name: id
@@ -194,75 +159,115 @@ paths:
                 $ref: '#/components/schemas/Product'
         '404':
           description: Not Found
-      operationId: getProductById
-      description: Get a specific product by ID
 components:
   schemas:
     Order:
-      title: Order
       type: object
       properties:
-        id:
-          type: integer
-          format: int64
-        description:
-          type: string
+        id: { type: integer, format: int64 }
+        description: { type: string }
         customer:
-          type: object
-          properties:
-            id:
-              type: integer
-              format: int64
-            name:
-              type: string
+          $ref: '#/components/schemas/OrderCustomer'
         products:
           type: array
           items:
             $ref: '#/components/schemas/OrderProduct'
     Customer:
-      title: Customer
       type: object
       properties:
-        id:
-          type: integer
-          format: int64
-        name:
-          type: string
+        id: { type: integer, format: int64 }
+        name: { type: string }
         orders:
           type: array
           items:
-            type: object
-            properties:
-              id:
-                type: integer
-                format: int64
-              description:
-                type: string
-                x-stoplight:
-                  id: mq08x82g95zl9
+            $ref: '#/components/schemas/CustomerOrder'
     Product:
-      title: Product
       type: object
       properties:
-        id:
-          type: integer
-          format: int64
-        description:
-          type: string
+        id: { type: integer, format: int64 }
+        description: { type: string }
         orderIds:
           type: array
-          items:
-            type: integer
-            format: int64
-    OrderProduct:
-      title: OrderProduct
+          items: { type: integer, format: int64 }
+    OrderCustomer:
       type: object
       properties:
-        id:
-          type: integer
-          format: int64
-        description:
-          type: string
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    OrderProduct:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        description: { type: string }
+    CustomerOrder:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        description: { type: string }
+    CreateOrderRequest:
+      type: object
+      required: [description, customerId, productIds]
+      properties:
+        description: { type: string }
+        customerId: { type: integer, format: int64 }
+        productIds:
+          type: array
+          items: { type: integer, format: int64 }
+    CreateCustomerRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+    CreateProductRequest:
+      type: object
+      required: [description]
+      properties:
+        description: { type: string }
+    PageOfOrder:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        totalElements: { type: integer }
+        totalPages: { type: integer }
+        size: { type: integer }
+        number: { type: integer }
+        numberOfElements: { type: integer }
+        first: { type: boolean }
+        last: { type: boolean }
+        empty: { type: boolean }
+    PageOfCustomer:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Customer'
+        totalElements: { type: integer }
+        totalPages: { type: integer }
+        size: { type: integer }
+        number: { type: integer }
+        numberOfElements: { type: integer }
+        first: { type: boolean }
+        last: { type: boolean }
+        empty: { type: boolean }
+    PageOfProduct:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        totalElements: { type: integer }
+        totalPages: { type: integer }
+        size: { type: integer }
+        number: { type: integer }
+        numberOfElements: { type: integer }
+        first: { type: boolean }
+        last: { type: boolean }
+        empty: { type: boolean }
 tags:
   - name: store
     description: store operations

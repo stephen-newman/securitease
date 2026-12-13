@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 6-trigram-search-index
+      author: developer@securitease.com
+      changes:
+        - sql:
+            dbms: postgresql
+            sql: DROP INDEX IF EXISTS idx_customer_name_gin_trgm
+        - sql:
+            dbms: postgresql
+            sql: CREATE INDEX idx_customer_name_gin_trgm ON customer USING gin (name gin_trgm_ops)

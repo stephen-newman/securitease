@@ -11,15 +11,20 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Set;
+
 @RestController
 @RequestMapping("/products")
 @RequiredArgsConstructor
 public class ProductController {
 
+    private static final Set<String> ALLOWED_SORT_PROPERTIES = Set.of("id", "description");
+
     private final ProductService productService;
 
     @GetMapping
     public Page<ProductDTO> getAllProducts(Pageable pageable) {
+        validateSort(pageable);
         return productService.getAllProducts(pageable);
     }
 
@@ -32,5 +37,14 @@ public class ProductController {
     @ResponseStatus(HttpStatus.CREATED)
     public ProductDTO createProduct(@RequestBody CreateProductRequest request) {
         return productService.createProduct(request);
+    }
+
+    private void validateSort(Pageable pageable) {
+        pageable.getSort().forEach(order -> {
+            String property = order.getProperty();
+            if (!ALLOWED_SORT_PROPERTIES.contains(property)) {
+                throw new IllegalArgumentException("Invalid sort property: " + property);
+            }
+        });
     }
 }

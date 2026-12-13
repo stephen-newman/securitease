@@ -97,4 +97,9 @@ class CustomerControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].name").value("John Doe"));
     }
+
+    @Test
+    void testGetCustomersWithInvalidSort_returns400() throws Exception {
+        mockMvc.perform(get("/customer").param("sort", "description")).andExpect(status().isBadRequest());
+    }
 }

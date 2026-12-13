@@ -18,7 +18,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class OrderController {
 
-    private static final Set<String> ALLOWED_SORT_PROPERTIES = Set.of("id", "name", "description");
+    private static final Set<String> ALLOWED_SORT_PROPERTIES = Set.of("id", "description");
 
     private final OrderService orderService;
 

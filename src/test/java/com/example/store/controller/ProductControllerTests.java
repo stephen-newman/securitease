@@ -97,4 +97,9 @@ class ProductControllerTests {
 
         mockMvc.perform(get("/products/{id}", 999L)).andExpect(status().isNotFound());
     }
+
+    @Test
+    void testGetAllProductsWithInvalidSort_returns400() throws Exception {
+        mockMvc.perform(get("/products").param("sort", "name")).andExpect(status().isBadRequest());
+    }
 }

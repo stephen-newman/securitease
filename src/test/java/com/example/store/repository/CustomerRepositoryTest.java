@@ -62,4 +62,14 @@ class CustomerRepositoryTest {
         assertThat(page.getContent()).hasSize(1);
         assertThat(page.getContent().get(0).getName()).isEqualTo("100%discount_");
     }
+
+    @Test
+    void customerNameTrigramIndex_isCreatedWithGinTrgmOps() {
+        String indexDef = (String) entityManager
+                .getEntityManager()
+                .createNativeQuery("SELECT indexdef FROM pg_indexes WHERE indexname = 'idx_customer_name_gin_trgm'")
+                .getSingleResult();
+
+        assertThat(indexDef).contains("gin_trgm_ops");
+    }
 }

@@ -11,7 +11,9 @@ import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    @EntityGraph(attributePaths = {"orders"})
+    // No @EntityGraph here: fetching the @ManyToMany "orders" collection on a paged
+    // query triggers Hibernate HHH90003004 and in-memory pagination. Rely on batch
+    // fetching (default_batch_fetch_size / @BatchSize) when mapping orderIds.
     Page<Product> findAll(Pageable pageable);
 
     @EntityGraph(attributePaths = {"orders"})

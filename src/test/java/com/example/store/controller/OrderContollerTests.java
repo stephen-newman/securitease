@@ -143,4 +143,9 @@ class OrderContollerTests {
 
         mockMvc.perform(get("/order/{id}", 999L)).andExpect(status().isNotFound());
     }
+
+    @Test
+    void testGetOrdersWithInvalidSort_returns400() throws Exception {
+        mockMvc.perform(get("/order").param("sort", "name")).andExpect(status().isBadRequest());
+    }
 }
