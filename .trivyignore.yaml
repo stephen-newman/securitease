@@ -1,0 +1,6 @@
+
+vulnerabilities:
+  - id: CVE-2026-73231
+    paths:
+      - utils/package-lock.json # adjust to the exact lockfile path (e.g., package-lock.json)
+    statement: "Used only in utils/generateData.js for local fake test data generation; faker.helpers.fake does not process untrusted input."

@@ -1,0 +1,19 @@
+# trivy.yaml
+exit-code: 1
+format: table
+severity:
+  - CRITICAL
+  - HIGH
+ignorefile: .trivyignore.yaml
+
+scan:
+  scanners:
+    - vuln
+
+pkg:
+  types:
+    - os
+    - library
+
+vulnerability:
+  ignore-unfixed: true
