@@ -3,6 +3,8 @@ package com.example.store.controller;
 import com.example.store.dto.CreateOrderRequest;
 import com.example.store.dto.OrderCustomerDTO;
 import com.example.store.dto.OrderDTO;
+import com.example.store.exception.GlobalExceptionHandler;
+import com.example.store.exception.OrderNotFoundException;
 import com.example.store.mapper.CustomerMapper;
 import com.example.store.service.OrderService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,7 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(OrderController.class)
-@ComponentScan(basePackageClasses = CustomerMapper.class)
+@ComponentScan(basePackageClasses = {CustomerMapper.class, GlobalExceptionHandler.class})
 class OrderContollerTests {
 
     @Autowired
@@ -74,9 +76,27 @@ class OrderContollerTests {
         when(orderService.getAllOrders(any(org.springframework.data.domain.Pageable.class)))
                 .thenReturn(page);
 
-        mockMvc.perform(get("/order"))
+        mockMvc.perform(get("/order").param("sort", "id"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].description").value("Test Order"))
                 .andExpect(jsonPath("$.content[0].customer.name").value("John Doe"));
+    }
+
+    @Test
+    void testGetOrderById_found() throws Exception {
+        when(orderService.getOrderById(1L)).thenReturn(orderDTO);
+
+        mockMvc.perform(get("/order/{id}", 1L))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.description").value("Test Order"))
+                .andExpect(jsonPath("$.customer.name").value("John Doe"));
+    }
+
+    @Test
+    void testGetOrderById_notFound() throws Exception {
+        when(orderService.getOrderById(999L)).thenThrow(new OrderNotFoundException(999L));
+
+        mockMvc.perform(get("/order/{id}", 999L)).andExpect(status().isNotFound());
     }
 }

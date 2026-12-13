@@ -7,8 +7,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
+
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @EntityGraph(attributePaths = {"customer"})
     Page<Order> findAll(Pageable pageable);
+
+    @EntityGraph(attributePaths = {"customer"})
+    Optional<Order> findById(Long id);
 }

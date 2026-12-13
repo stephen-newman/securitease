@@ -2,6 +2,7 @@ package com.example.store.controller;
 
 import com.example.store.dto.CreateCustomerRequest;
 import com.example.store.dto.CustomerDTO;
+import com.example.store.exception.GlobalExceptionHandler;
 import com.example.store.mapper.CustomerMapper;
 import com.example.store.service.CustomerService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,12 +20,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(CustomerController.class)
-@ComponentScan(basePackageClasses = CustomerMapper.class)
+@ComponentScan(basePackageClasses = {CustomerMapper.class, GlobalExceptionHandler.class})
 class CustomerControllerTests {
 
     @Autowired
@@ -66,7 +68,32 @@ class CustomerControllerTests {
         when(customerService.getAllCustomers(any(org.springframework.data.domain.Pageable.class)))
                 .thenReturn(page);
 
-        mockMvc.perform(get("/customer"))
+        mockMvc.perform(get("/customer").param("sort", "name"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].name").value("John Doe"));
+    }
+
+    @Test
+    void testGetCustomersWithQuery() throws Exception {
+        Page<CustomerDTO> page = new PageImpl<>(java.util.List.of(customerDTO), PageRequest.of(0, 20), 1);
+
+        when(customerService.getAllCustomers(any(org.springframework.data.domain.Pageable.class), eq("%john%")))
+                .thenReturn(page);
+
+        mockMvc.perform(get("/customer").param("query", "john"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].name").value("John Doe"));
+    }
+
+    @Test
+    void testGetCustomersWithWildcardEscaping() throws Exception {
+        Page<CustomerDTO> page = new PageImpl<>(java.util.List.of(customerDTO), PageRequest.of(0, 20), 1);
+
+        when(customerService.getAllCustomers(
+                        any(org.springframework.data.domain.Pageable.class), eq("%100\\%discount\\_%")))
+                .thenReturn(page);
+
+        mockMvc.perform(get("/customer").param("query", "100%discount_"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].name").value("John Doe"));
     }

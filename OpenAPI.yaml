@@ -51,11 +51,61 @@ paths:
                   format: int64
                 descriptioon:
                   type: string
+  /order/{id}:
+    get:
+      summary: Get Order by ID
+      tags:
+        - store
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: Not Found
+      operationId: getOrderById
+      description: Get a specific order by ID
+    post:
+      summary: Create Order
+      tags:
+        - store
+      responses:
+        '201':
+          description: Created
+      operationId: createOrder
+      description: Create a new order
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: integer
+                  format: int64
+                descriptioon:
+                  type: string
   /customer:
     get:
       summary: Get Customers
       tags:
         - store
+      parameters:
+        - in: query
+          name: query
+          required: false
+          schema:
+            type: string
+          description: Case-insensitive substring match against customer.name
       responses:
         '200':
           description: OK

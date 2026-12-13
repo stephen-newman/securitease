@@ -25,7 +25,11 @@ public class CustomerController {
     @GetMapping
     public Page<CustomerDTO> getAllCustomers(@RequestParam(required = false) String query, Pageable pageable) {
         validateSort(pageable);
-        return customerService.getAllCustomers(pageable);
+        if (query == null || query.isBlank()) {
+            return customerService.getAllCustomers(pageable);
+        }
+        String pattern = "%" + escapeLikeWildcards(query) + "%";
+        return customerService.getAllCustomers(pageable, pattern);
     }
 
     @PostMapping
@@ -41,5 +45,9 @@ public class CustomerController {
                 throw new IllegalArgumentException("Invalid sort property: " + property);
             }
         });
+    }
+
+    private String escapeLikeWildcards(String input) {
+        return input.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 }

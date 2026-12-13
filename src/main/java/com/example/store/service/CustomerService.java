@@ -25,6 +25,13 @@ public class CustomerService {
         return customerRepository.findAll(pageable).map(customerMapper::customerToCustomerDTO);
     }
 
+    public Page<CustomerDTO> getAllCustomers(Pageable pageable, String pattern) {
+        if (pattern == null) {
+            return getAllCustomers(pageable);
+        }
+        return customerRepository.findByNameIlike(pattern, pageable).map(customerMapper::customerToCustomerDTO);
+    }
+
     @Transactional
     public CustomerDTO createCustomer(CreateCustomerRequest request) {
         Customer customer = new Customer();
