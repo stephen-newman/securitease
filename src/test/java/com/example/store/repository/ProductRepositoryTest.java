@@ -7,17 +7,20 @@ import com.example.store.entity.Product;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.data.domain.PageRequest;
+
+import io.zonky.test.db.AutoConfigureEmbeddedDatabase;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@AutoConfigureEmbeddedDatabase(
+        type = AutoConfigureEmbeddedDatabase.DatabaseType.POSTGRES,
+        provider = AutoConfigureEmbeddedDatabase.DatabaseProvider.EMBEDDED)
 class ProductRepositoryTest {
 
     @Autowired
@@ -67,27 +70,28 @@ class ProductRepositoryTest {
         Customer customer = new Customer();
         customer.setName("Test Customer");
         entityManager.persist(customer);
-        entityManager.flush();
 
         Product product = new Product();
         product.setDescription("Test Product");
         entityManager.persist(product);
-        entityManager.flush();
 
         Order order = new Order();
         order.setDescription("Test Order");
         order.setCustomer(customer);
         order.setProducts(List.of(product));
         entityManager.persist(order);
-        entityManager.flush();
 
-        var count = entityManager
+        // Flush SQL to the database and clear the first-level cache
+        entityManager.flush();
+        entityManager.clear();
+
+        // Reload from the database via JPQL to verify the join table entry
+        Order savedOrder = entityManager
                 .getEntityManager()
-                .createNativeQuery("SELECT COUNT(*) FROM order_product WHERE order_id = ? AND product_id = ?")
-                .setParameter(1, order.getId())
-                .setParameter(2, product.getId())
+                .createQuery("SELECT o FROM Order o LEFT JOIN FETCH o.products WHERE o.id = :id", Order.class)
+                .setParameter("id", order.getId())
                 .getSingleResult();
 
-        assertThat(((Number) count).longValue()).isEqualTo(1L);
+        assertThat(savedOrder.getProducts()).extracting(Product::getId).containsExactly(product.getId());
     }
 }

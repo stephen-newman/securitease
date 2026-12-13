@@ -30,3 +30,11 @@
 - `ProductNotFoundException` (RuntimeException) is thrown by `ProductService.getProductById` when no product exists; mapped to HTTP 404 by `GlobalExceptionHandler`.
 - `IllegalArgumentException` is globally mapped to HTTP 400 by `GlobalExceptionHandler`, covering both invalid product IDs on order creation and invalid sort properties.
 - No new Liquibase changelog was needed for Tasks 1–3 beyond `db.changelog-4.yaml` for Task 4.
+
+## Testing: embedded PostgreSQL
+
+- DB-backed tests (`CustomerRepositoryTest`, `ProductRepositoryTest`, `CustomerServiceTest`, `OrderServiceTest`, `ProductServiceTest`) no longer require an externally running PostgreSQL instance on `localhost:5433`.
+- They use Zonky's embedded PostgreSQL via `@AutoConfigureEmbeddedDatabase(type = POSTGRES, provider = EMBEDDED)` (dependency `io.zonky.test:embedded-database-spring-test` + `io.zonky.test:embedded-postgres`).
+- This runs a real PostgreSQL server self-contained (no Docker, no manual instance), so `pg_trgm`, GIN indexes, `ILIKE ESCAPE`, `BIGSERIAL`, `setval`, and native SQL are all exercised against a true PostgreSQL during `./gradlew test` / `check`.
+- Liquibase migrations run against the embedded database on test context startup, preserving the "PostgreSQL-backed integration test" intent of the previous `@DataJpaTest(replace = NONE)` approach.
+- The `Dockerfile` build stage no longer installs PostgreSQL; it runs `./gradlew check` (which self-provisions the embedded database) as a non-root user.
