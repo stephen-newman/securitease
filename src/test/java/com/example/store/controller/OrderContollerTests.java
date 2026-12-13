@@ -1,34 +1,32 @@
 package com.example.store.controller;
 
-import com.example.store.entity.Customer;
-import com.example.store.entity.Order;
+import com.example.store.dto.CreateOrderRequest;
+import com.example.store.dto.OrderCustomerDTO;
+import com.example.store.dto.OrderDTO;
 import com.example.store.mapper.CustomerMapper;
-import com.example.store.repository.CustomerRepository;
-import com.example.store.repository.OrderRepository;
+import com.example.store.service.OrderService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import lombok.RequiredArgsConstructor;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
-import java.util.Optional;
-
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(OrderController.class)
 @ComponentScan(basePackageClasses = CustomerMapper.class)
-@RequiredArgsConstructor
-class OrderControllerTests {
+class OrderContollerTests {
 
     @Autowired
     private MockMvc mockMvc;
@@ -37,34 +35,33 @@ class OrderControllerTests {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private OrderRepository orderRepository;
+    private OrderService orderService;
 
-    @MockitoBean
-    private CustomerRepository customerRepository;
-
-    private Order order;
-    private Customer customer;
+    private OrderDTO orderDTO;
 
     @BeforeEach
     void setUp() {
-        customer = new Customer();
-        customer.setName("John Doe");
-        customer.setId(1L);
+        orderDTO = new OrderDTO();
+        orderDTO.setId(1L);
+        orderDTO.setDescription("Test Order");
 
-        order = new Order();
-        order.setDescription("Test Order");
-        order.setId(1L);
-        order.setCustomer(customer);
+        OrderCustomerDTO customerDTO = new OrderCustomerDTO();
+        customerDTO.setId(1L);
+        customerDTO.setName("John Doe");
+        orderDTO.setCustomer(customerDTO);
     }
 
     @Test
     void testCreateOrder() throws Exception {
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(orderRepository.save(order)).thenReturn(order);
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setDescription("Test Order");
+        request.setCustomerId(1L);
+
+        when(orderService.createOrder(any(CreateOrderRequest.class))).thenReturn(orderDTO);
 
         mockMvc.perform(post("/order")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(order)))
+                        .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.description").value("Test Order"))
                 .andExpect(jsonPath("$.customer.name").value("John Doe"));
@@ -72,11 +69,14 @@ class OrderControllerTests {
 
     @Test
     void testGetOrder() throws Exception {
-        when(orderRepository.findAll()).thenReturn(List.of(order));
+        Page<OrderDTO> page = new PageImpl<>(java.util.List.of(orderDTO), PageRequest.of(0, 20), 1);
+
+        when(orderService.getAllOrders(any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(page);
 
         mockMvc.perform(get("/order"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$..description").value("Test Order"))
-                .andExpect(jsonPath("$..customer.name").value("John Doe"));
+                .andExpect(jsonPath("$.content[0].description").value("Test Order"))
+                .andExpect(jsonPath("$.content[0].customer.name").value("John Doe"));
     }
 }

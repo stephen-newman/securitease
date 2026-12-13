@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3-indexes
+      author: developer@securitease.com
+      changes:
+        - sql:
+            sql: CREATE EXTENSION IF NOT EXISTS pg_trgm
+        - createIndex:
+            indexName: idx_order_customer_id
+            tableName: "order"
+            columns:
+              - column:
+                  name: customer_id
+        - createIndex:
+            indexName: idx_customer_name_gin_trgm
+            tableName: customer
+            columns:
+              - column:
+                  name: name
+            indexType: GIN
