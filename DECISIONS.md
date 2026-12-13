@@ -18,3 +18,15 @@
 ## Database
 
 - No new Liquibase changelog was created for Tasks 1 and 2. The required indexes (`"order"(customer_id)` and `customer(name)` GIN with `pg_trgm`) already exist in `db.changelog-3.yaml`.
+
+## Task 4: Products Domain & Order-Product Relationship
+
+- A `product` table (`id BIGSERIAL PRIMARY KEY`, `description VARCHAR(255) NOT NULL`) and an `order_product` join table (`order_id`, `product_id`) are created in `db.changelog-4.yaml`. Foreign keys reference `order(id)` and `product(id)`; indexes exist on both `order_id` and `product_id` columns.
+- The `Order` entity has a `@ManyToMany` relationship to `Product` via the `order_product` join table, with `@BatchSize(50)` to avoid N+1 when loading order products. The `Product` entity maps `orders` via `mappedBy = "products"` with `@BatchSize(50)`.
+- Existing seed data in `data.sql` is unaffected: no NOT NULL column was added to `order`, so existing seed orders simply return an empty products list.
+- `OrderDTO` includes `List<OrderProductDTO> products` (truncated product representation). `ProductDTO` includes `List<Long> orderIds` (order IDs containing that product).
+- `OrderRepository.findAll` and `findById` use `@EntityGraph(attributePaths = {"customer", "products"})` to eagerly load products and avoid N+1. `ProductRepository.findAll` and `findById` use `@EntityGraph(attributePaths = {"orders"})` to eagerly load orders for `orderIds`.
+- `POST /order` requires 1 or more valid product IDs. An empty or null `productIds` list returns HTTP 400 (`IllegalArgumentException` → `GlobalExceptionHandler`). Any non-existent product ID also returns HTTP 400.
+- `ProductNotFoundException` (RuntimeException) is thrown by `ProductService.getProductById` when no product exists; mapped to HTTP 404 by `GlobalExceptionHandler`.
+- `IllegalArgumentException` is globally mapped to HTTP 400 by `GlobalExceptionHandler`, covering both invalid product IDs on order creation and invalid sort properties.
+- No new Liquibase changelog was needed for Tasks 1–3 beyond `db.changelog-4.yaml` for Task 4.

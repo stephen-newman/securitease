@@ -8,9 +8,11 @@ spring:
       ddl-auto: validate
     properties:
       hibernate:
-        format_sql: true
+        format_sql: false
         use_sql_comments: true
         default_batch_fetch_size: 50
+        show_sql: false
     open-in-view: false
+    show-sql: false
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml

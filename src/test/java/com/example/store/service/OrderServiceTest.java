@@ -4,9 +4,11 @@ import com.example.store.dto.CreateOrderRequest;
 import com.example.store.dto.OrderDTO;
 import com.example.store.entity.Customer;
 import com.example.store.entity.Order;
+import com.example.store.entity.Product;
 import com.example.store.mapper.OrderMapper;
 import com.example.store.repository.CustomerRepository;
 import com.example.store.repository.OrderRepository;
+import com.example.store.repository.ProductRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +19,8 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -36,12 +40,16 @@ class OrderServiceTest {
     private CustomerRepository customerRepository;
 
     @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
     private TestEntityManager entityManager;
 
     @BeforeEach
     void setUp() {
         orderRepository.deleteAll();
         customerRepository.deleteAll();
+        productRepository.deleteAll();
         entityManager.flush();
     }
 
@@ -71,11 +79,16 @@ class OrderServiceTest {
         Customer customer = new Customer();
         customer.setName("Jane Doe");
         entityManager.persist(customer);
+
+        Product product = new Product();
+        product.setDescription("Test Product");
+        entityManager.persist(product);
         entityManager.flush();
 
         CreateOrderRequest request = new CreateOrderRequest();
         request.setDescription("New Order");
         request.setCustomerId(customer.getId());
+        request.setProductIds(List.of(product.getId()));
 
         OrderDTO dto = orderService.createOrder(request);
 

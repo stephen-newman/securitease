@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 5-sequence-sync
+      author: developer@securitease.com
+      changes:
+        - sql:
+            sql: SELECT setval('customer_id_seq', (SELECT COALESCE(MAX(id), 1) FROM customer), TRUE)
+        - sql:
+            sql: SELECT setval('order_id_seq', (SELECT COALESCE(MAX(id), 1) FROM "order"), TRUE)
+        - sql:
+            sql: SELECT setval('product_id_seq', (SELECT COALESCE(MAX(id), 1) FROM product), TRUE)

@@ -3,6 +3,7 @@ package com.example.store.controller;
 import com.example.store.dto.CreateOrderRequest;
 import com.example.store.dto.OrderCustomerDTO;
 import com.example.store.dto.OrderDTO;
+import com.example.store.dto.OrderProductDTO;
 import com.example.store.exception.GlobalExceptionHandler;
 import com.example.store.exception.OrderNotFoundException;
 import com.example.store.mapper.CustomerMapper;
@@ -20,6 +21,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -51,6 +54,11 @@ class OrderContollerTests {
         customerDTO.setId(1L);
         customerDTO.setName("John Doe");
         orderDTO.setCustomer(customerDTO);
+
+        OrderProductDTO productDTO = new OrderProductDTO();
+        productDTO.setId(1L);
+        productDTO.setDescription("Test Product");
+        orderDTO.setProducts(List.of(productDTO));
     }
 
     @Test
@@ -58,6 +66,7 @@ class OrderContollerTests {
         CreateOrderRequest request = new CreateOrderRequest();
         request.setDescription("Test Order");
         request.setCustomerId(1L);
+        request.setProductIds(List.of(1L));
 
         when(orderService.createOrder(any(CreateOrderRequest.class))).thenReturn(orderDTO);
 
@@ -66,7 +75,40 @@ class OrderContollerTests {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.description").value("Test Order"))
-                .andExpect(jsonPath("$.customer.name").value("John Doe"));
+                .andExpect(jsonPath("$.customer.name").value("John Doe"))
+                .andExpect(jsonPath("$.products[0].description").value("Test Product"));
+    }
+
+    @Test
+    void testCreateOrder_emptyProductIds_returns400() throws Exception {
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setDescription("Test Order");
+        request.setCustomerId(1L);
+        request.setProductIds(List.of());
+
+        when(orderService.createOrder(any(CreateOrderRequest.class)))
+                .thenThrow(new IllegalArgumentException("Order must contain at least one product"));
+
+        mockMvc.perform(post("/order")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testCreateOrder_invalidProductIds_returns400() throws Exception {
+        CreateOrderRequest request = new CreateOrderRequest();
+        request.setDescription("Test Order");
+        request.setCustomerId(1L);
+        request.setProductIds(List.of(999L));
+
+        when(orderService.createOrder(any(CreateOrderRequest.class)))
+                .thenThrow(new IllegalArgumentException("One or more products not found"));
+
+        mockMvc.perform(post("/order")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -79,7 +121,8 @@ class OrderContollerTests {
         mockMvc.perform(get("/order").param("sort", "id"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].description").value("Test Order"))
-                .andExpect(jsonPath("$.content[0].customer.name").value("John Doe"));
+                .andExpect(jsonPath("$.content[0].customer.name").value("John Doe"))
+                .andExpect(jsonPath("$.content[0].products[0].description").value("Test Product"));
     }
 
     @Test
@@ -90,7 +133,8 @@ class OrderContollerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.description").value("Test Order"))
-                .andExpect(jsonPath("$.customer.name").value("John Doe"));
+                .andExpect(jsonPath("$.customer.name").value("John Doe"))
+                .andExpect(jsonPath("$.products[0].description").value("Test Product"));
     }
 
     @Test
