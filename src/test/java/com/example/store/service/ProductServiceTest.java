@@ -6,6 +6,7 @@ import com.example.store.entity.Customer;
 import com.example.store.entity.Order;
 import com.example.store.entity.Product;
 import com.example.store.mapper.ProductMapper;
+import com.example.store.repository.OrderRepository;
 import com.example.store.repository.ProductRepository;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -37,10 +38,15 @@ class ProductServiceTest {
     private ProductRepository productRepository;
 
     @Autowired
+    private OrderRepository orderRepository;
+
+    @Autowired
     private TestEntityManager entityManager;
 
     @BeforeEach
     void setUp() {
+        orderRepository.deleteAll();
+        entityManager.flush();
         productRepository.deleteAll();
         entityManager.flush();
     }
