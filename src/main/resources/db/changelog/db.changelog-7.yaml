@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: 7-product-seed
+      author: developer@securitease.com
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO product (description) VALUES
+                ('Widget'),
+                ('Gadget'),
+                ('Gizmo'),
+                ('Doohickey'),
+                ('Contraption');
+  - changeSet:
+      id: 7-order-product-seed
+      author: developer@securitease.com
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO order_product (order_id, product_id)
+              SELECT o.id, p.id
+              FROM "order" o
+              JOIN product p ON p.description = 'Widget';
+
+              INSERT INTO order_product (order_id, product_id)
+              SELECT o.id, p.id
+              FROM "order" o
+              JOIN product p ON p.description IN ('Gadget', 'Gizmo')
+              WHERE o.id = (SELECT MIN(id) FROM "order");

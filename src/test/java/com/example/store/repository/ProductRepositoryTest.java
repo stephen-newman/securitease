@@ -34,8 +34,9 @@ class ProductRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        productRepository.deleteAll();
         orderRepository.deleteAll();
+        entityManager.flush();
+        productRepository.deleteAll();
         entityManager.flush();
     }
 

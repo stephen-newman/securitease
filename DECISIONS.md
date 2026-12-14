@@ -22,6 +22,7 @@
 - `db.changelog-4.yaml` adds the `product` table and the `order_product` join table (see Task 4).
 - `db.changelog-5.yaml` synchronises the `customer_id_seq`, `order_id_seq`, and `product_id_seq` sequences with `setval(...)` after the seed data.
 - `db.changelog-6.yaml` drops and recreates `idx_customer_name_gin_trgm` with the explicit `gin_trgm_ops` operator class (a plain Liquibase GIN index does not use the trigram operator class).
+- `db.changelog-7.yaml` seeds five demo products and links them to the seed orders via `order_product`.
 
 ## Task 3: high-latency performance & architecture refactor
 
@@ -46,7 +47,7 @@
 
 - A `product` table (`id BIGSERIAL PRIMARY KEY`, `description VARCHAR(255) NOT NULL`) and an `order_product` join table (`order_id`, `product_id`) are created in `db.changelog-4.yaml`. Foreign keys reference `order(id)` and `product(id)`; indexes exist on both `order_id` and `product_id` columns.
 - The `Order` entity has a `@ManyToMany` relationship to `Product` via the `order_product` join table, with `@BatchSize(50)` to avoid N+1 when loading order products. The `Product` entity maps `orders` via `mappedBy = "products"` with `@BatchSize(50)`.
-- Existing seed data in `data.sql` is unaffected: no NOT NULL column was added to `order`, so existing seed orders simply return an empty products list.
+- Existing seed data in `data.sql` is unaffected: no NOT NULL column was added to `order`. `db.changelog-7.yaml` then links each seed order to at least one product, so seed orders no longer return an empty products list.
 - `OrderDTO` includes `List<OrderProductDTO> products` (truncated product representation). `ProductDTO` includes `List<Long> orderIds` (order IDs containing that product).
 - `OrderRepository.findAll` fetches only the `@ManyToOne` `customer` via `@EntityGraph(attributePaths = {"customer"})`, with the `products` collection loaded in batches. `OrderRepository.findById` fetches `customer` + `products`. `ProductRepository.findAll` uses no `@EntityGraph` (batch fetching only), while `ProductRepository.findById` fetches `orders` via `@EntityGraph(attributePaths = {"orders"})`.
 - `POST /order` requires 1 or more valid product IDs. An empty or null `productIds` list returns HTTP 400 (`IllegalArgumentException` → `GlobalExceptionHandler`). Any non-existent product ID also returns HTTP 400.
